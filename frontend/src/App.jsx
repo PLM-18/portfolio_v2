@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import Boot from './Boot.jsx'
 import Room from './room/Room.jsx'
-import { useSound } from './useSound.js'
-import { usePortfolioData } from './usePortfolioData.jsx'
+import { useSound } from './hooks/useSound.js'
+import { usePortfolioData } from './hooks/usePortfolioData.jsx'
 import './room.css'
 import './room/room3d.css'
 
