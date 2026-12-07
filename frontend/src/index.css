@@ -1,0 +1,75 @@
+:root {
+  --fg: #eaf0ff;
+  --pill: rgba(14, 19, 36, 0.78);
+  --bd: rgba(255, 255, 255, 0.16);
+  --on: #27e1ff;
+  --accent2: #ff3ea5;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #090c14;
+  color: var(--fg);
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+}
+
+canvas {
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+button {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--fg);
+  background: linear-gradient(180deg, rgba(28, 36, 62, 0.85), rgba(14, 18, 34, 0.9));
+  border: 1px solid var(--bd);
+  border-radius: 11px;
+  padding: 7px 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  border-color: rgba(39, 225, 255, 0.55);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+button:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+button.on {
+  border-color: var(--on);
+  background: linear-gradient(180deg, rgba(22, 64, 88, 0.9), rgba(12, 34, 52, 0.95));
+  box-shadow: 0 0 14px rgba(39, 225, 255, 0.35), inset 0 1px 0 rgba(39, 225, 255, 0.35);
+  color: #ffffff;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--on);
+  outline-offset: 2px;
+}
+
+.ico {
+  font-size: 14px;
+  line-height: 1;
+}

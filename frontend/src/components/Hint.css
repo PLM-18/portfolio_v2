@@ -1,0 +1,11 @@
+.hint {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 14px;
+  right: 14px;
+  font-size: 13px;
+  opacity: 0.85;
+  text-shadow: 0 1px 4px #000;
+  pointer-events: none;
+  z-index: 8;
+}
