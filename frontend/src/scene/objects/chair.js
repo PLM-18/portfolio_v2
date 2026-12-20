@@ -1,18 +1,21 @@
 import * as THREE from 'three';
-import { box, cyl, interactive, mat } from '../core/helpers';
+import { box, cyl, interactive, lerp, mat, rbox } from '../core/helpers';
 
 // Office chair. Clicking it sits down / stands up.
+const HOME = { z: -1.5, rot: -0.2 };
+const PULLED_OUT = { z: -0.95, rot: -0.95 }; // where it waits during the intro
+
 export function createChair({ room, mats }) {
   const chair = interactive(new THREE.Group(), 'seat', 'Ergonomic Chair (Sit / Stand)');
-  chair.position.set(1.2, 0, -1.5);
-  chair.rotation.y = -0.2;
+  chair.position.set(1.2, 0, HOME.z);
+  chair.rotation.y = HOME.rot;
   room.add(chair);
 
   const fabric = mat(0x1a1d28, { roughness: 0.6 });
   cyl(0.05, 0.55, mats.aluminium, 0, 0.3, 0, chair);
-  box(0.95, 0.16, 0.95, fabric, 0, 0.9, 0, chair); // seat
-  box(0.9, 1.2, 0.14, fabric, 0, 1.55, 0.45, chair).rotation.x = -0.08; // backrest
-  box(0.5, 0.3, 0.12, fabric, 0, 2.35, 0.5, chair); // headrest
+  rbox(0.95, 0.16, 0.95, fabric, 0, 0.9, 0, chair, 0.06); // seat
+  rbox(0.9, 1.2, 0.14, fabric, 0, 1.55, 0.45, chair, 0.05).rotation.x = -0.08; // backrest
+  rbox(0.5, 0.3, 0.12, fabric, 0, 2.35, 0.5, chair, 0.05); // headrest
   box(0.1, 1.1, 0.02, mat(0x27e1ff, { emissive: 0x0a6070 }), 0, 1.55, 0.38, chair); // accent stripe
   [-0.52, 0.52].forEach((x) => {
     box(0.08, 0.05, 0.5, fabric, x, 1.25, 0, chair);
@@ -28,4 +31,12 @@ export function createChair({ room, mats }) {
     caster.position.set(Math.sin(a) * 0.7, 0.07, Math.cos(a) * 0.7);
     chair.add(caster);
   }
+
+  return {
+    /** `k` 0 = pulled out from the desk, 1 = tucked in at its usual spot. */
+    setTucked(k) {
+      chair.position.z = lerp(PULLED_OUT.z, HOME.z, k);
+      chair.rotation.y = lerp(PULLED_OUT.rot, HOME.rot, k);
+    },
+  };
 }

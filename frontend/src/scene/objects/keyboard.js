@@ -1,9 +1,10 @@
 import * as THREE from 'three';
-import { box, canvasTexture, mat } from '../core/helpers';
+import { canvasTexture, mat, rbox, setGlowColor } from '../core/helpers';
 import { KEYBOARD_LAYOUT } from '../../data/keyboardLayout';
 
 const UNIT = 0.072;
 const LEGEND_W = 1024, LEGEND_H = 340;
+const hue = new THREE.Color();
 
 // Mechanical keyboard whose keys press down and glow as you type.
 export function createKeyboard({ room, mats }) {
@@ -11,8 +12,8 @@ export function createKeyboard({ room, mats }) {
   kb.position.set(0.95, 1.58, -2.84);
   room.add(kb);
 
-  box(1.12, 0.032, 0.39, mats.dark, 0, 0.016, 0, kb); // case
-  box(1.12, 0.028, 0.12, mat(0x232736, { roughness: 0.85 }), 0, 0.014, 0.255, kb); // wrist rest
+  rbox(1.12, 0.032, 0.39, mats.dark, 0, 0.016, 0, kb, 0.01); // case
+  rbox(1.12, 0.028, 0.12, mat(0x232736, { roughness: 0.85 }), 0, 0.014, 0.255, kb, 0.012); // wrist rest
 
   const keyCaps = [];
   const keyGlows = [];
@@ -107,7 +108,7 @@ export function createKeyboard({ room, mats }) {
       let anyPressed = false;
       keyCaps.forEach((k, i) => {
         anyPressed = anyPressed || k.press > 0.02;
-        keyGlows[i].color.setHSL(((k.u + k.w * 0.5) * 0.04 + t * 0.25) % 1, 1, 0.52);
+        setGlowColor(keyGlows[i].color, hue.setHSL(((k.u + k.w * 0.5) * 0.04 + t * 0.25) % 1, 1, 0.52), 0.9 + k.press);
         k.press *= 0.84;
         k.mesh.position.y = k.baseY - k.press * 0.013;
       });

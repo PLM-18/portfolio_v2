@@ -41,6 +41,7 @@ export default function RoomCanvas() {
   return (
     <>
       <div ref={containerRef} className="room-canvas" />
+      <div className="room-vignette" />
       <InteractPrompt ref={promptRef} textRef={promptTextRef} />
       <GeoBadge ref={geoRef} />
     </>

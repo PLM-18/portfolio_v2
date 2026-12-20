@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { unlock } from '../../achievements/achievementStore';
-import { setMusic, setSeated, setTrack, toggle } from '../../state/actions';
+import { setMusic, setSeated, setTrack, skipIntro, toggle } from '../../state/actions';
 import { roomStore } from '../../state/roomStore';
 import { music } from '../../audio/lofiMusic';
 import { SCREEN_H, SCREEN_W } from '../screens/appDock';
@@ -9,10 +9,14 @@ import { LAPTOP_H, LAPTOP_W, laptopControlAt } from '../screens/laptopScreen';
 const CLICK_TOLERANCE = 6; // px of pointer travel before a press counts as a drag
 
 // 3D object `act` -> roomStore key toggled by clicking it.
-const TOGGLES = { window: 'windowOpen', curtains: 'curtainsDrawn', deskLamp: 'deskLamp', floorLamp: 'floorLamp' };
+const TOGGLES = { window: 'windowOpen', curtains: 'curtainsDrawn', deskLamp: 'deskLamp', floorLamp: 'floorLamp', clock: 'day' };
+
+// Screens have their own on-screen UI, so they are not outlined on hover.
+const NO_HIGHLIGHT = new Set(['monitorLeft', 'monitorRight', 'laptop']);
 
 // Pointer picking, orbit/look dragging and keyboard typing.
-export function createInteractions({ canvas, camera, room, screens, keyboard, cameraRig, globe, overlay }) {
+// `highlight(object | null)` outlines the interactive object under the pointer.
+export function createInteractions({ canvas, camera, room, screens, keyboard, cameraRig, globe, overlay, highlight }) {
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   const pointer = { x: 0, y: 0 }; // -0.5..0.5, drives the desk mouse
@@ -28,7 +32,7 @@ export function createInteractions({ canvas, camera, room, screens, keyboard, ca
     if (!hits.length) return null;
     let o = hits[0].object;
     while (o && !o.userData.act) o = o.parent;
-    return o ? { act: o.userData.act, label: o.userData.label || o.userData.act, uv: hits[0].uv } : null;
+    return o ? { object: o, act: o.userData.act, label: o.userData.label || o.userData.act, uv: hits[0].uv } : null;
   }
 
   const leftMonitorPixel = (hit) => [hit.uv.x * SCREEN_W, (1 - hit.uv.y) * SCREEN_H];
@@ -53,12 +57,16 @@ export function createInteractions({ canvas, camera, room, screens, keyboard, ca
     if (act === 'music') setMusic(!s.music);
     else if (act === 'seat') setSeated(!s.seated);
     else if (act === 'globe') globe.focus();
-    else if (act === 'clock') unlock('clock');
     else if (act === 'note') unlock('sticky');
-    else if (TOGGLES[act]) toggle(TOGGLES[act]);
+    if (act === 'clock') unlock('clock');
+    if (TOGGLES[act]) toggle(TOGGLES[act]);
   }
 
   function onPointerDown(e) {
+    if (cameraRig.introPlaying) {
+      skipIntro();
+      return;
+    }
     if (screens.hobbiesOpen) {
       const hit = pick(e);
       if (hit && hit.act === 'monitorLeft' && hit.uv && screens.hobbies.pointerDown(...leftMonitorPixel(hit))) {
@@ -87,10 +95,11 @@ export function createInteractions({ canvas, camera, room, screens, keyboard, ca
       drag.x = e.clientX;
       drag.y = e.clientY;
       overlay.hidePrompt();
+      highlight(null);
       cameraRig.drag(dx, dy, roomStore.getState().seated);
       return;
     }
-    const hit = pick(e);
+    const hit = cameraRig.introPlaying ? null : pick(e);
     if (hit) {
       canvas.style.cursor = 'pointer';
       overlay.showPrompt(hit.label, e.clientX, e.clientY);
@@ -98,6 +107,7 @@ export function createInteractions({ canvas, camera, room, screens, keyboard, ca
       canvas.style.cursor = 'grab';
       overlay.hidePrompt();
     }
+    highlight(hit && !NO_HIGHLIGHT.has(hit.act) ? hit.object : null);
   }
 
   function onPointerUp(e) {
@@ -115,6 +125,11 @@ export function createInteractions({ canvas, camera, room, screens, keyboard, ca
   }
 
   function onKeyDown(e) {
+    if (cameraRig.introPlaying) {
+      if (!e.repeat) skipIntro();
+      e.preventDefault();
+      return;
+    }
     if (e.key === ' ') e.preventDefault();
     keyboard.press(e.code, e.key);
     keyCount++;

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, k) => a + (b - a) * k;
@@ -14,8 +15,35 @@ export function box(w, h, d, material, x, y, z, parent) {
   return o;
 }
 
+/** Like box(), with softly bevelled edges that catch the light. */
+export function rbox(w, h, d, material, x, y, z, parent, radius = 0.015) {
+  const r = Math.min(radius, w / 2, h / 2, d / 2);
+  const o = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), material);
+  o.position.set(x, y, z);
+  o.castShadow = o.receiveShadow = true;
+  parent.add(o);
+  return o;
+}
+
+/**
+ * Copies `source` into `target`, scaled to the given perceived brightness.
+ * Anything brighter than 1 is picked up by the bloom pass, so every hue glows evenly.
+ */
+export function setGlowColor(target, source, brightness = 1.4) {
+  target.copy(source);
+  const luma = 0.299 * target.r + 0.587 * target.g + 0.114 * target.b;
+  return target.multiplyScalar(Math.min(5, brightness / Math.max(luma, 0.05)));
+}
+
+/** An unlit, light-emitting material (LEDs, bulbs, fan rings). */
+export function glow(color, brightness = 1.4) {
+  const m = new THREE.MeshBasicMaterial();
+  setGlowColor(m.color, new THREE.Color(color), brightness);
+  return m;
+}
+
 export function cyl(r, h, material, x, y, z, parent, rx = 0) {
-  const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 24), material);
+  const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 32), material);
   o.position.set(x, y, z);
   o.rotation.x = rx;
   o.castShadow = true;

@@ -1,18 +1,33 @@
 import { useRoomState } from '../state/roomStore';
-import { setSeated } from '../state/actions';
+import { skipIntro } from '../state/actions';
 import './IntroOverlay.css';
 
+const pretoriaTime = () =>
+  new Intl.DateTimeFormat('en-ZA', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Johannesburg' }).format(new Date());
+
+// Cinematic frame around the opening cutscene: fade from black, letterbox bars,
+// a title card and a skip prompt. The camera move itself lives in scene/core/cameraRig.js.
 export default function IntroOverlay() {
-  const started = useRoomState((s) => s.started);
-  if (started) return null;
+  const intro = useRoomState((s) => s.intro);
+  const playing = intro === 'playing';
 
   return (
-    <div className="intro">
-      <p>Your desk is set up and waiting.</p>
-      <button className="intro-sit" onClick={() => setSeated(true)}>
-        <span className="ico">🪑</span>
-        <span>Take a seat</span>
-      </button>
+    <div className={`intro intro-${intro}`} onPointerDown={playing ? skipIntro : undefined} aria-hidden={!playing}>
+      <div className="intro-black" />
+      <div className="intro-bar intro-bar-top" />
+      <div className="intro-bar intro-bar-bottom" />
+      {playing && (
+        <>
+          <div className="intro-title">
+            <small>Pretoria, South Africa · {pretoriaTime()}</small>
+            <h1>Philemon Muleya</h1>
+            <p>Full-Stack Software Engineer</p>
+          </div>
+          <button className="intro-skip" onClick={skipIntro}>
+            Skip intro <kbd>any key</kbd>
+          </button>
+        </>
+      )}
     </div>
   );
 }

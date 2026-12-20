@@ -1,42 +1,5 @@
 import * as THREE from 'three';
-import { box, cyl, mat } from '../core/helpers';
-
-function cable(room, points, color, r = 0.012) {
-  const m = new THREE.Mesh(
-    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))), 40, r, 6, false),
-    mat(color, { roughness: 0.5 })
-  );
-  m.castShadow = true;
-  room.add(m);
-}
-
-function createCables(room) {
-  box(0.7, 0.06, 0.13, mat(0x23252e), 1.2, 0.04, -3.75, room); // power strip
-  box(0.03, 0.012, 0.012, new THREE.MeshBasicMaterial({ color: 0x44ff88 }), 1.45, 0.073, -3.69, room);
-  box(0.12, 0.12, 0.02, mat(0xeeeeee), 2.2, 0.35, -3.99, room); // wall socket
-
-  // Cables from desk devices down the back of the desk to the power strip
-  [
-    [0.47, 1.6, -3.7, 0x15161b],
-    [1.93, 1.6, -3.7, 0x15161b],
-    [-0.42, 1.6, -3.8, 0x15161b],
-    [2.82, 1.6, -3.8, 0x15161b],
-    [3.45, 1.58, -3.62, 0xe8e8ee],
-    [-0.2, 1.6, -3.3, 0xe8e8ee],
-  ].forEach(([x, y, z, c]) =>
-    cable(room, [
-      [x, y, z],
-      [x, 1.585, -3.92],
-      [x, 1.5, -3.985],
-      [x + (1.2 - x) * 0.4, 0.7, -3.985],
-      [x + (1.2 - x) * 0.8, 0.12, -3.85],
-      [1.2 + (x - 1.2) * 0.1, 0.07, -3.77],
-    ], c)
-  );
-  cable(room, [[-0.46, 1.595, -2.95], [-0.35, 1.585, -3.1], [-0.2, 1.585, -3.3]], 0xe8e8ee);
-  cable(room, [[0.95, 1.6, -3.03], [0.93, 1.585, -3.25], [0.8, 1.585, -3.45], [0.7, 1.585, -3.58]], 0x15161b);
-  cable(room, [[1.5, 0.07, -3.75], [1.9, 0.05, -3.9], [2.1, 0.2, -3.98], [2.2, 0.35, -3.97]], 0xeeeeee);
-}
+import { box, cyl, glow, mat } from '../core/helpers';
 
 function createMug(room) {
   const mug = new THREE.Group();
@@ -87,10 +50,10 @@ function createHeadset(room, mats) {
     box(0.015, 0.08, 0.02, mats.aluminium, x, 0.32, 0, hp);
     cyl(0.065, 0.048, mats.matteBlack, x, 0.24, 0, hp, 0).rotation.z = Math.PI / 2;
     cyl(0.068, 0.022, mat(0x1a1d28, { roughness: 0.9 }), x * 0.85, 0.24, 0, hp, 0).rotation.z = Math.PI / 2;
-    const glow = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.006, 8, 24), new THREE.MeshBasicMaterial({ color: 0xff3ea5 }));
-    glow.rotation.y = Math.PI / 2;
-    glow.position.set(x + (x > 0 ? 0.025 : -0.025), 0.24, 0);
-    hp.add(glow);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.006, 8, 24), glow(0xff3ea5));
+    ring.rotation.y = Math.PI / 2;
+    ring.position.set(x + (x > 0 ? 0.025 : -0.025), 0.24, 0);
+    hp.add(ring);
   });
 }
 
@@ -115,9 +78,8 @@ function createPhoneAndSucculent(room, mats) {
   }
 }
 
-// Cables, coffee mug with steam, headset on its stand, phone and succulent.
+// Coffee mug with steam, headset on its stand, phone and succulent.
 export function createDeskProps({ room, mats }) {
-  createCables(room);
   const steam = createMug(room);
   createHeadset(room, mats);
   createPhoneAndSucculent(room, mats);

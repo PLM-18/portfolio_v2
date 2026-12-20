@@ -2,3 +2,12 @@
   position: fixed;
   inset: 0;
 }
+
+/* Darkens the corners slightly to draw the eye to the desk. */
+.room-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(3, 4, 10, 0.45) 100%);
+  z-index: 1;
+}

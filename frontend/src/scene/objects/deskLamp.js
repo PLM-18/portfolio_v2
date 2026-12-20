@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { box, cyl, interactive, mat } from '../core/helpers';
+import { box, cyl, glow, interactive, mat } from '../core/helpers';
 
 // Articulated architect lamp. The light itself lives in core/lighting.js.
 export function createDeskLamp({ room, mats }) {
   const lamp = interactive(new THREE.Group(), 'deskLamp', 'Architect Lamp (On / Off)');
-  lamp.position.set(3.48, 1.56, -3.58);
+  lamp.position.set(3.48, 1.58, -3.58);
   room.add(lamp);
 
   // Weighted base + swivel turret
@@ -37,8 +37,9 @@ export function createDeskLamp({ room, mats }) {
 
   // Dome head + bulb
   const head = new THREE.Group();
-  head.position.set(-0.35, 1.04, 0.06);
-  head.rotation.set(0.18, 0, 0.48);
+  // Hangs off the end of the upper arm, tilted down towards the keyboard.
+  head.position.set(-0.244, 0.894, 0.03);
+  head.rotation.set(-0.18, 0, -0.48);
   lamp.add(head);
   cyl(0.045, 0.1, mats.matteBlack, 0, 0.12, 0, head);
   head.add(new THREE.Mesh(
@@ -50,13 +51,14 @@ export function createDeskLamp({ room, mats }) {
   rim.position.y = -0.13;
   head.add(rim);
 
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffd9a0 }));
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 12), glow(0xffd9a0, 2.6));
   bulb.position.y = -0.06;
   head.add(bulb);
 
   return {
+    cablePort: new THREE.Vector3(3.48, 1.595, -3.76),
     update(state) {
-      bulb.material.color.setHex(state.deskLamp ? 0xffd9a0 : 0x3b3f4c);
+      bulb.material.color.setHex(state.deskLamp ? 0xffd9a0 : 0x3b3f4c).multiplyScalar(state.deskLamp ? 2.6 : 1);
     },
   };
 }

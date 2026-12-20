@@ -71,6 +71,17 @@ export function setSeated(on) {
   update({ seated: on, started: true });
 }
 
+/** Ask the scene to cut the opening cutscene short. */
+export function skipIntro() {
+  if (roomStore.getState().intro === 'playing') update({ intro: 'skip' });
+}
+
+/** Called by the scene when the cutscene ends: the visitor is now seated at the desk. */
+export function finishIntro() {
+  update({ intro: 'done' });
+  setSeated(true);
+}
+
 export function toggleTrophies() {
   update({ trophiesOpen: !roomStore.getState().trophiesOpen });
 }

@@ -2,17 +2,57 @@
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  display: flex;
-  gap: 7px;
-  justify-content: center;
-  flex-wrap: wrap;
-  max-width: min(980px, 96vw);
-  padding: 7px 10px;
-  background: rgba(9, 13, 25, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 18px;
-  backdrop-filter: blur(12px);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  width: min(640px, calc(100vw - 32px));
+  padding: 6px;
+  background: rgba(9, 13, 25, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
   z-index: 10;
+  animation: dock-in 0.6s ease 0.4s both;
+}
+
+/* Every button is identical: same size, colour and icon weight. */
+.control-dock .dock-button {
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 10px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.05);
+  color: #d9e2f5;
+  white-space: nowrap;
+}
+
+.control-dock .dock-button:hover {
+  background: rgba(39, 225, 255, 0.12);
+  border-color: rgba(39, 225, 255, 0.4);
+  color: #fff;
+  box-shadow: none;
+}
+
+.dock-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--on);
+}
+
+@keyframes dock-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+
+@media (max-width: 560px) {
+  .control-dock {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }

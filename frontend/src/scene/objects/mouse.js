@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { box, lerp } from '../core/helpers';
+import { box, glow, lerp } from '../core/helpers';
 
 // Desk mouse that follows the real pointer a little.
 export function createMouse({ room, mats }) {
@@ -11,7 +11,7 @@ export function createMouse({ room, mats }) {
   body.scale.set(0.07, 0.035, 0.11);
   body.castShadow = true;
   mouse.add(body);
-  box(0.012, 0.012, 0.04, new THREE.MeshBasicMaterial({ color: 0x27e1ff }), 0, 0.033, -0.03, mouse);
+  box(0.012, 0.012, 0.04, glow(0x27e1ff, 1.6), 0, 0.033, -0.03, mouse);
 
   return {
     /** `px`, `py` are the pointer position in -0.5..0.5 screen space. */

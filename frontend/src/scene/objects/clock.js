@@ -4,7 +4,7 @@ import { canvasTexture, cyl, interactive } from '../core/helpers';
 // Analogue wall clock showing the visitor's local time.
 export function createClock({ room, mats }) {
   const face = canvasTexture(256, 256);
-  const clock = interactive(new THREE.Group(), 'clock', 'Wall Clock (Check Time)');
+  const clock = interactive(new THREE.Group(), 'clock', 'Wall Clock (Day / Night)');
   clock.position.set(4.7, 3.9, -3.95);
   room.add(clock);
   cyl(0.43, 0.06, mats.dark, 0, 0, 0, clock, Math.PI / 2);

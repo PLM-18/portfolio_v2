@@ -2,7 +2,8 @@ import { useSyncExternalStore } from 'react';
 
 // Shared state between the 3D scene (reads it every frame) and the React HUD.
 const initialState = {
-  started: false, // the intro overlay has been dismissed
+  intro: 'pending', // opening cutscene: pending -> playing -> (skip ->) done
+  started: false, // the intro is over and the HUD is shown
   seated: false,
   day: true,
   windowOpen: true,

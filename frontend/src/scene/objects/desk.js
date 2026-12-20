@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { box, canvasTexture, mat } from '../core/helpers';
+import { box, canvasTexture, mat, rbox, setGlowColor } from '../core/helpers';
 
 // Desk, desk mat, rug and the RGB LED strips.
 export function createDesk({ room, mats }) {
-  box(5.2, 0.12, 1.5, mats.wood, 1.2, 1.5, -3.2, room);
+  rbox(5.2, 0.12, 1.5, mats.wood, 1.2, 1.5, -3.2, room, 0.03);
   [-1.25, 3.65].forEach((x) => {
-    box(0.12, 1.44, 1.3, mats.black, x, 0.72, -3.2, room);
-    box(0.12, 0.08, 1.5, mats.black, x, 0.04, -3.2, room);
+    rbox(0.12, 1.44, 1.3, mats.black, x, 0.72, -3.2, room, 0.02);
+    rbox(0.12, 0.08, 1.5, mats.black, x, 0.04, -3.2, room, 0.02);
   });
   box(5, 0.1, 0.05, mats.black, 1.2, 1.3, -3.8, room);
 
@@ -38,7 +38,7 @@ export function createDesk({ room, mats }) {
 
   return {
     update(ledColor) {
-      led.color.copy(ledColor);
+      setGlowColor(led.color, ledColor, 1.3);
     },
   };
 }
