@@ -43,7 +43,7 @@ function createMonitor({ room, mats }, x, rotY, screenTexture, act, label) {
 
   // Webcam
   rbox(0.12, 0.028, 0.035, mats.matteBlack, 0, PANEL_Y + PANEL_H / 2 + 0.014, -0.005, g, 0.008);
-  cyl(0.009, 0.01, glow(0x10b981, 1.2), 0, PANEL_Y + PANEL_H / 2 + 0.014, 0.013, g, Math.PI / 2);
+  cyl(0.009, 0.01, glow(0x10b981, 1.7), 0, PANEL_Y + PANEL_H / 2 + 0.014, 0.013, g, Math.PI / 2);
 
   g.updateMatrixWorld(true);
   return [[0, 0.7, -0.176], [0, 0.2, -0.176], [0, 0.06, -0.235]].map(([px, py, pz]) => g.localToWorld(new THREE.Vector3(px, py, pz)));

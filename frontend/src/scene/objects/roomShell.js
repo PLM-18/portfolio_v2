@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { box, canvasTexture, mat } from '../core/helpers';
+import { box, canvasTexture, cyl, mat } from '../core/helpers';
 
 // Floor, walls (with the window opening) and ceiling.
-export function createRoomShell({ room }) {
+export function createRoomShell({ room, mats }) {
   const planks = canvasTexture(512, 512, (x, w) => {
     for (let i = 0; i < 8; i++) {
       x.fillStyle = `hsl(26,${35 + Math.random() * 10}%,${28 + Math.random() * 10}%)`;
@@ -31,12 +31,26 @@ export function createRoomShell({ room }) {
   box(0.3, 5, 8, wall, -6.15, 2.5, 0, room);
   box(0.3, 5, 8, wall, 6.15, 2.5, 0, room);
 
-  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(13, 9), new THREE.MeshStandardMaterial({ color: 0x444860 }));
-  ceiling.material.shadowSide = THREE.FrontSide;
-  ceiling.rotation.x = -Math.PI / 2;
-  ceiling.position.set(0, 5, 0);
-  ceiling.castShadow = true;
+  // Ceiling, facing down into the room. It still blocks sunlight from above
+  // (DoubleSide shadows), so the sun only comes in through the window.
+  const ceilingMat = mat(0x3d4158, { roughness: 0.95 });
+  ceilingMat.shadowSide = THREE.DoubleSide;
+  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(12.6, 8.3), ceilingMat);
+  ceiling.rotation.x = Math.PI / 2;
+  ceiling.position.set(0, 5, 0.15);
+  ceiling.castShadow = ceiling.receiveShadow = true;
   room.add(ceiling);
+
+  // Crown moulding where the walls meet the ceiling, plus a beam along the open
+  // front edge so the cut-away room looks framed rather than unfinished.
+  const trim = mat(0x7a809e, { roughness: 0.8 });
+  box(12, 0.12, 0.12, trim, 0, 4.94, -3.94, room);
+  [-1, 1].forEach((side) => box(0.12, 0.12, 8, trim, side * 5.94, 4.94, 0, room));
+  box(12.6, 0.3, 0.3, wall, 0, 4.85, 4.15, room);
+
+  // Flush round ceiling light above the desk area.
+  cyl(0.42, 0.04, mats.matteBlack, 0.6, 4.98, -1.6, room);
+  cyl(0.36, 0.02, mat(0xfff1dc, { emissive: 0xfff1dc, emissiveIntensity: 0.6 }), 0.6, 4.955, -1.6, room);
 
   box(3.2, 0.2, 0.2, wall, 0, 0.1, -3.9, room); // skirting behind desk
 }

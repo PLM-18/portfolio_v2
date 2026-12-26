@@ -38,7 +38,7 @@ export function createDesk({ room, mats }) {
 
   return {
     update(ledColor) {
-      setGlowColor(led.color, ledColor, 1.3);
+      setGlowColor(led.color, ledColor, 1.6);
     },
   };
 }

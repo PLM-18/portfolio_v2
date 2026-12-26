@@ -42,7 +42,10 @@ function skyTexture(night) {
   });
 }
 
-// Window frame, sliding sashes, and the day/night sky behind it.
+const SASH_W = 1.1, SASH_H = 2.0;
+const OPEN_ANGLE = 1.2; // radians each sash swings out when fully open
+
+// Window frame, two outward-opening casement sashes, and the day/night sky behind it.
 export function createWindow({ room }) {
   const skyNight = new THREE.Mesh(new THREE.PlaneGeometry(9, 7), new THREE.MeshBasicMaterial({ map: skyTexture(true).texture }));
   skyNight.position.set(-3.2, 2.6, -6);
@@ -53,39 +56,54 @@ export function createWindow({ room }) {
   skyDay.position.set(-3.2, 2.6, -5.9);
   room.add(skyNight, skyDay);
 
-  const frame = mat(0xe8e8ee, { roughness: 0.5 });
-  box(2.5, 0.1, 0.2, frame, -3.2, 1.55, -4.05, room);
-  box(2.5, 0.1, 0.2, frame, -3.2, 3.65, -4.05, room);
-  box(0.1, 2.2, 0.2, frame, -4.35, 2.6, -4.05, room);
-  box(0.1, 2.2, 0.2, frame, -2.05, 2.6, -4.05, room);
-  box(2.8, 0.06, 0.4, frame, -3.2, 1.5, -3.85, room); // sill
-
-  const label = 'Window (Open / Close)';
-  const windowGroup = interactive(new THREE.Group(), 'window', label);
+  // Everything in this group toggles the window, so the frame, the glass and
+  // the open gap are all clickable and the hover outline covers the whole window.
+  const windowGroup = interactive(new THREE.Group(), 'window', 'Window (Open / Close)');
   room.add(windowGroup);
 
-  function sash(cx, z) {
-    const g = interactive(new THREE.Group(), 'window', label);
-    g.position.set(cx, 2.6, z);
-    windowGroup.add(g);
-    box(1.15, 0.06, 0.08, frame, 0, 1.05, 0, g);
-    box(1.15, 0.06, 0.08, frame, 0, -1.05, 0, g);
-    box(0.06, 2.1, 0.08, frame, -0.55, 0, 0, g);
-    box(0.06, 2.1, 0.08, frame, 0.55, 0, 0, g);
-    box(1.1, 0.04, 0.05, frame, 0, 0, 0, g);
-    g.add(new THREE.Mesh(
-      new THREE.PlaneGeometry(1.1, 2.1),
-      new THREE.MeshStandardMaterial({ color: 0xaaccff, transparent: true, opacity: 0.16, depthWrite: false, roughness: 0.1 })
-    ));
-    return g;
+  const frame = mat(0xe8e8ee, { roughness: 0.5 });
+  box(2.5, 0.1, 0.2, frame, -3.2, 1.55, -4.05, windowGroup);
+  box(2.5, 0.1, 0.2, frame, -3.2, 3.65, -4.05, windowGroup);
+  box(0.1, 2.2, 0.2, frame, -4.35, 2.6, -4.05, windowGroup);
+  box(0.1, 2.2, 0.2, frame, -2.05, 2.6, -4.05, windowGroup);
+  box(2.8, 0.06, 0.4, frame, -3.2, 1.5, -3.85, windowGroup); // sill
+
+  // Invisible pane filling the opening: catches clicks when the sashes are swung out.
+  const hitArea = new THREE.Mesh(
+    new THREE.PlaneGeometry(SASH_W * 2, SASH_H),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+  );
+  hitArea.position.set(-3.2, 2.6, -3.99);
+  windowGroup.add(hitArea);
+
+  const glass = new THREE.MeshStandardMaterial({ color: 0xbfdcff, transparent: true, opacity: 0.22, depthWrite: false, roughness: 0.05, metalness: 0.1 });
+
+  // side = -1: hinged on the left edge, side = 1: hinged on the right edge.
+  function sash(side) {
+    const hinge = new THREE.Group();
+    hinge.position.set(-3.2 + side * SASH_W, 2.6, -4.11);
+    windowGroup.add(hinge);
+    const g = new THREE.Group();
+    g.position.x = -side * SASH_W / 2; // the sash hangs off its hinge
+    hinge.add(g);
+    box(SASH_W, 0.06, 0.07, frame, 0, SASH_H / 2 - 0.03, 0, g);
+    box(SASH_W, 0.06, 0.07, frame, 0, -SASH_H / 2 + 0.03, 0, g);
+    box(0.06, SASH_H, 0.07, frame, -SASH_W / 2 + 0.03, 0, 0, g);
+    box(0.06, SASH_H, 0.07, frame, SASH_W / 2 - 0.03, 0, 0, g);
+    box(SASH_W, 0.04, 0.04, frame, 0, 0.1, 0, g); // glazing bar
+    box(0.03, 0.14, 0.04, mat(0x9aa3b5, { metalness: 0.8, roughness: 0.3 }), side * (SASH_W / 2 - 0.08), 0, 0.05, g); // handle
+    g.add(new THREE.Mesh(new THREE.PlaneGeometry(SASH_W - 0.06, SASH_H - 0.06), glass));
+    return hinge;
   }
-  sash(-3.775, -4);
-  const slidingSash = sash(-2.625, -4.1);
+  const left = sash(-1);
+  const right = sash(1);
 
   return {
     update(env) {
       skyDay.material.opacity = env.day;
-      slidingSash.position.x = -2.625 - 1.1 * env.window;
+      // Swing outwards (away from the room); env.window eases 0..1.
+      left.rotation.y = OPEN_ANGLE * env.window;
+      right.rotation.y = -OPEN_ANGLE * env.window;
     },
   };
 }

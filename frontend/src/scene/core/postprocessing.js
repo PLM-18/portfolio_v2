@@ -9,7 +9,7 @@ const HIGHLIGHT = new THREE.Color(0x27e1ff);
 
 /**
  * Render pipeline: MSAA scene render -> hover outline -> bloom -> tone mapping.
- * Bloom only picks up colours brighter than 1 (see `glow()` in helpers.js), so
+ * Bloom only picks up colours brighter than 1.5 (see `glow()` in helpers.js), so
  * screen text stays crisp while LEDs, bulbs and fans glow.
  */
 export function createPostProcessing(renderer, scene, camera) {
@@ -25,7 +25,7 @@ export function createPostProcessing(renderer, scene, camera) {
   outline.hiddenEdgeColor.set(0x0a3a48);
   composer.addPass(outline);
 
-  const bloom = new UnrealBloomPass(size.clone().multiplyScalar(0.5), 0.55, 0.6, 1.0);
+  const bloom = new UnrealBloomPass(size.clone().multiplyScalar(0.5), 0.3, 0.35, 1.5);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
   composer.setSize(size.x, size.y); // applies the renderer's pixel ratio to every pass

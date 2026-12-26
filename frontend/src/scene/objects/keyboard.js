@@ -108,7 +108,7 @@ export function createKeyboard({ room, mats }) {
       let anyPressed = false;
       keyCaps.forEach((k, i) => {
         anyPressed = anyPressed || k.press > 0.02;
-        setGlowColor(keyGlows[i].color, hue.setHSL(((k.u + k.w * 0.5) * 0.04 + t * 0.25) % 1, 1, 0.52), 0.9 + k.press);
+        setGlowColor(keyGlows[i].color, hue.setHSL(((k.u + k.w * 0.5) * 0.04 + t * 0.25) % 1, 1, 0.52), 0.7 + k.press * 1.2);
         k.press *= 0.84;
         k.mesh.position.y = k.baseY - k.press * 0.013;
       });

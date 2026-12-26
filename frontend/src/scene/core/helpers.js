@@ -27,16 +27,16 @@ export function rbox(w, h, d, material, x, y, z, parent, radius = 0.015) {
 
 /**
  * Copies `source` into `target`, scaled to the given perceived brightness.
- * Anything brighter than 1 is picked up by the bloom pass, so every hue glows evenly.
+ * Anything brighter than 1.5 is picked up by the bloom pass, so every hue glows evenly.
  */
-export function setGlowColor(target, source, brightness = 1.4) {
+export function setGlowColor(target, source, brightness = 1.7) {
   target.copy(source);
   const luma = 0.299 * target.r + 0.587 * target.g + 0.114 * target.b;
   return target.multiplyScalar(Math.min(5, brightness / Math.max(luma, 0.05)));
 }
 
 /** An unlit, light-emitting material (LEDs, bulbs, fan rings). */
-export function glow(color, brightness = 1.4) {
+export function glow(color, brightness = 1.7) {
   const m = new THREE.MeshBasicMaterial();
   setGlowColor(m.color, new THREE.Color(color), brightness);
   return m;

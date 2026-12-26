@@ -63,9 +63,9 @@ export function createLighting({ scene, renderer }) {
       sun.intensity = LIGHT_SCALE * (0.3 + 1.1 * env.day) * (1 - 0.96 * env.curtains) * (1 - 0.6 * env.rain);
       hemi.intensity = LIGHT_SCALE * (0.2 + 0.5 * env.day) * (1 - 0.6 * env.curtains) * (1 - 0.25 * env.rain);
       const lampTarget = state.deskLamp ? LIGHT_SCALE * (0.75 + 1.1 * (1 - env.day * (1 - env.curtains))) : 0;
-      deskLampLight.intensity = lerp(deskLampLight.intensity, lampTarget * 0.55, 0.1);
-      lampSpot.intensity = lerp(lampSpot.intensity, lampTarget * 1.6, 0.1);
-      scene.environmentIntensity = (0.12 + 0.3 * env.day * (1 - env.curtains)) * (1 - 0.3 * env.rain);
+      deskLampLight.intensity = lerp(deskLampLight.intensity, lampTarget * 0.45, 0.1);
+      lampSpot.intensity = lerp(lampSpot.intensity, lampTarget * 0.7, 0.1);
+      scene.environmentIntensity = (0.04 + 0.1 * env.day * (1 - env.curtains)) * (1 - 0.3 * env.rain);
 
       // Slowly cycling RGB for the desk LED strips.
       ledColor.setHSL((t * 0.08) % 1, 1, 0.55);

@@ -50,7 +50,7 @@ export function createPc({ room, mats }) {
   return {
     ports: { data: [rear(-0.1, 0.82), rear(-0.02, 0.82), rear(0.08, 0.76)], power: rear(0.1, 0.22) },
     update(t, ledColor) {
-      setGlowColor(fanMat.color, ledColor, 1.3);
+      setGlowColor(fanMat.color, ledColor, 1.7);
       fans.forEach((f, i) => (f.rotation.y = t * (9 + i)));
     },
   };
