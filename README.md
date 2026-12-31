@@ -1,18 +1,18 @@
-# Philemon Muleya · 3D Portfolio
+# Philemon Muleya · 3D Dev Room Portfolio
 
-An Xbox-inspired developer portfolio built with React, JavaScript, and Vite. The site runs as a static frontend. Portfolio content lives in the repository, and the browser handles the 3D scenes, game, and audio.
+An interactive 3D developer room built with React, Three.js, and Vite. The whole room is procedural: every object, screen, and texture is generated in code, and the music and rain are synthesised with the Web Audio API. The site runs as a static frontend with no backend.
 
-## Explore the portfolio
+## Explore the room
 
-1. Wait for the setup to load, then drag the Xbox Elite controller to rotate it.
-2. Click the highlighted **A** button on the model, press **A** on your keyboard, or select **Press A** below the controller.
-3. Select **Start Game** on the TV to open the room. The TV menu leads to About, Projects, and Contact.
-
-The desk props open a reaction-time game, a map link for Pretoria, a media gallery, and a synth radio. The lamp and Xbox console switch the room between day and night. Gallery uploads stay in the browser for the current gallery session. The dashboard tiles can be rearranged, and their order is saved in the browser.
+1. Select **Take a seat** to sit at the desk. Drag to look around and scroll to lean in.
+2. Click objects in the room. The window, curtains, both lamps, the chair, the speakers, the globe, the clock, and the sticky notes all respond.
+3. On the left monitor, open files in the portfolio explorer, or switch to **Hobbies.fig** in the dock to drag and flip the hobby cards.
+4. Type on your keyboard to fill the scratchpad on the right monitor. Use the laptop's controls to play music.
+5. The dock at the bottom toggles day and night, the window, curtains, lamps, and rain, and opens the trophy list. Achievement progress is saved in the browser.
 
 ## Run locally
 
-Use Node.js 20.19 or later within the 20.x line, or Node.js 22.12 or later. No environment variables or backend are required for the portfolio.
+Use Node.js 20.19 or later within the 20.x line, or Node.js 22.12 or later.
 
 ```bash
 cd frontend
@@ -20,33 +20,25 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite.
+Open the local URL printed by Vite. From `frontend/` you can also run `npm run lint`, `npm run build`, and `npm run preview`. The build writes static files to `frontend/dist/`.
 
-```bash
-npm run lint
-npm run build
-npm run preview
-```
+## Project structure
 
-Run these commands from `frontend/`. The build writes static files to `frontend/dist/`, and the preview command serves that build locally.
-
-## Edit the portfolio
-
-| File or directory | What to edit |
+| Path (under `frontend/src/`) | Contents |
 | --- | --- |
-| [`frontend/src/data/portfolioData.js`](frontend/src/data/portfolioData.js) | Profile, projects, skills, education, and credentials |
-| [`frontend/src/GameRoom.jsx`](frontend/src/GameRoom.jsx) and [`room.css`](frontend/src/room.css) | Controller intro, TV menu, desk props, and room lighting |
-| [`frontend/src/App.jsx`](frontend/src/App.jsx) | Portfolio panels, dashboard tiles, and media gallery |
-| [`frontend/src/hooks/useSound.js`](frontend/src/hooks/useSound.js) | Browser-generated synth loops and interaction sounds |
-| [`frontend/public/`](frontend/public/) | Résumé, static assets, and Xbox GLB models |
+| `data/` | Editable content: portfolio documents, hobbies, achievements, music tracks, keyboard layout, globe map |
+| `components/` | React HUD: intro, control dock, hint, hover prompt, globe badge, achievement toast and panel |
+| `state/` | `roomStore.js` (shared room state) and `actions.js` (state changes, achievement rules, audio side effects) |
+| `achievements/` | Achievement unlock store and badge icon drawing |
+| `audio/` | Generated lo-fi music, rain noise, and the unlock chime |
+| `scene/createDevRoom.js` | Builds the Three.js scene and runs the animation loop |
+| `scene/core/` | Helpers, shared materials, lighting, camera rig, input handling |
+| `scene/objects/` | One module per room object (desk, monitors, globe, curtains, rain, and so on) |
+| `scene/screens/` | Canvas apps drawn onto the monitors and laptop |
+| `assets/hobbies/` | Images used on the hobby cards |
 
-The controller's A target is positioned in the model's 3D coordinate space. If you replace the controller GLB, update `aButtonPosition` in `GameRoom.jsx` to match the new model. The page loads Google's `<model-viewer>` from a CDN. If the controller fails to load, the **Press A** control still opens the TV.
+To change the portfolio text, edit [`frontend/src/data/docs.js`](frontend/src/data/docs.js).
 
 ## Deployment
 
 The [GitHub Pages workflow](.github/workflows/deploy.yml) builds the frontend on pushes to `main` and publishes `frontend/dist/` to the `gh-pages` branch. The custom domain is set in [`frontend/public/CNAME`](frontend/public/CNAME). A [separate workflow](.github/workflows/lint.yml) runs ESLint on pushes to `main` and pull requests targeting it.
-
-## Model credits
-
-- Xbox Elite controller by [ENKI 360°](https://sketchfab.com/ENKI_360). [Model source](https://sketchfab.com/3d-models/xbox-elite-d93405595eea48a483eb57ae10eceb20) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- Xbox Series X console by [jordanger88](https://sketchfab.com/jordanger88). [Model source](https://sketchfab.com/3d-models/xbox-series-x-console-e983b0e9ef984aa6934176e310b7f0f2) · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
